@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+//DDL: Struktur tabel author
+model Author {
+  id          Int     @id @default(autoincrement())
+  name        String
+  nationality String?
+  books       Book[]
+}
+
+//DDL: Struktur tabel buku
+model Book {
+  id       Int    @id @default(autoincrement())
+  title    String
+  genre    String
+  year     Int
+  authorId Int
+  author   Author @relation(fields: [authorId], references: [id])
+  loans    Loan[]
+}
+
+//DDL: Stuktur tabel Member
+model Member {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+  phone String?
+  loans Loan[]
+}
+
+//DDL: Struktur tabel Loan
+model Loan {
+  id         Int      @id @default(autoincrement())
+  bookId     Int
+  memberId   Int
+  loanDate   DateTime @default(now())
+  returnDate DateTime?
+
+  book   Book   @relation(fields: [bookId], references: [id])
+  member Member @relation(fields: [memberId], references: [id])
+}
